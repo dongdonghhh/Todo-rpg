@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            background: #f4f4f4;
+            color: #333;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            background-color: white;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            background: #eee;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            background: #007BFF;
+            color: white;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Todo RPG</h1>
+    <div>
+        <p><strong>Level:</strong> <span id="level">1</span></p>
+        <p><strong>XP:</strong> <span id="xp">0</span>/<span id="xpToNextLevel">10</span></p>
+        <p><strong>Stats:</strong> STR: <span id="str">0</span>, DEX: <span id="dex">0</span>, INT: <span id="int">0</span></p>
+    </div>
+    <div>
+        <input type="text" id="todoInput" placeholder="할 일을 입력하세요">
+        <button onclick="addTodo()">할 일 추가</button>
+    </div>
+    <ul id="todoList">
+    </ul>
+
+    <div id="levelUpModal" style="display: none;">
+        <h3>레벨업! 스탯을 선택하세요:</h3>
+        <button onclick="increaseStat('str')">STR +1</button>
+        <button onclick="increaseStat('dex')">DEX +1</button>
+        <button onclick="increaseStat('int')">INT +1</button>
+    </div>
+
+    <script>
+        let level = 1;
+        let xp = 0;
+        let xpToNextLevel = 10;
+        let stats = { str: 0, dex: 0, int: 0 };
+
+        function addTodo() {
+            const todoInput = document.getElementById('todoInput');
+            const todoList = document.getElementById('todoList');
+            const todoText = todoInput.value;
+
+            if (todoText.trim() === '') {
+                alert('할 일을 입력하세요!');
+                return;
+            }
+
+            const li = document.createElement('li');
+            li.innerHTML = `${todoText} <button onclick="completeTodo(this)">완료</button>`;
+            todoList.appendChild(li);
+            todoInput.value = '';
+        }
+
+        function completeTodo(button) {
+            const li = button.parentElement;
+            li.remove();
+            gainXp(5); // 할 일 완료 시 5 XP 획득
+        }
+
+        function gainXp(amount) {
+            xp += amount;
+            if (xp >= xpToNextLevel) {
+                levelUp();
+            }
+            updateUI();
+        }
+
+        function levelUp() {
+            level++;
+            xp = xp - xpToNextLevel;
+            xpToNextLevel = Math.floor(xpToNextLevel * 1.5); // 다음 레벨까지 필요한 XP 증가
+            document.getElementById('levelUpModal').style.display = 'block';
+        }
+
+        function increaseStat(stat) {
+            stats[stat]++;
+            document.getElementById('levelUpModal').style.display = 'none';
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('level').innerText = level;
+            document.getElementById('xp').innerText = xp;
+            document.getElementById('xpToNextLevel').innerText = xpToNextLevel;
+            document.getElementById('str').innerText = stats.str;
+            document.getElementById('dex').innerText = stats.dex;
+            document.getElementById('int').innerText = stats.int;
+        }
+    </script>
+</body>
+</html>
